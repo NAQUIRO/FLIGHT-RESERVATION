@@ -1,54 +1,119 @@
 <?php
-require_once __DIR__ . "/../models/User.php";
+require_once __DIR__ . "/../models/Booking.php";
+require_once __DIR__ . "/../models/Flight.php";
+require_once __DIR__ . "/../models/Ticket.php";
 require_once __DIR__ . "/../config/database.php";
 
-class AuthController
+class BookingController
 {
-
-    public function login()
+    private function startSession()
     {
-        include __DIR__ . "/../views/login.php";
-    }
-
-    public function processLogin()
-    {
-        $db = (new Database())->connect();
-        $userModel = new User($db);
-
-        $user = $userModel->login($_POST['email'], $_POST['password']);
-
-        if ($user) {
+        if (session_status() === PHP_SESSION_NONE) {
             session_start();
-            $_SESSION['user'] = $user;
-
-            // Redirige correctamente al index principal del MVC
-            header("Location: index.php");
-        } else {
-            echo "Credenciales inválidas.";
         }
     }
 
-    public function registerForm()
+    // Mostrar formulario de reserva
+    public function form()
     {
-        include __DIR__ . "/../views/register.php";
-    }
+        $this->startSession();
 
-    public function register()
-    {
+        // Verificar que el usuario esté autenticado
+        if (!isset($_SESSION['user'])) {
+            header("Location: index.php?controller=auth&action=login");
+            exit;
+        }
+
+        if (!isset($_GET['flight_id'])) {
+            die("No se especificó vuelo.");
+        }
+
         $db = (new Database())->connect();
-        $userModel = new User($db);
+        $flightModel = new Flight($db);
+        $flight = $flightModel->getById($_GET['flight_id']);
 
-        $userModel->register($_POST['email'], $_POST['password']);
+        if (!$flight) {
+            die("Vuelo no encontrado.");
+        }
 
-        // Regresar al login
-        header("Location: index.php?controller=auth&action=login");
+        include __DIR__ . "/../views/booking_form.php";
     }
 
-    public function logout()
+    // Procesar la reserva
+    public function book()
     {
-        session_start();
-        session_destroy();
+        $this->startSession();
 
-        header("Location: index.php");
+        // Verificar autenticación
+        if (!isset($_SESSION['user'])) {
+            header("Location: index.php?controller=auth&action=login");
+            exit;
+        }
+
+        if (!isset($_POST['flight_id']) || !isset($_POST['seats'])) {
+            die("Datos incompletos.");
+        }
+
+        $db = (new Database())->connect();
+        $flightModel = new Flight($db);
+        $bookingModel = new Booking($db);
+        $ticketModel = new Ticket($db);
+
+        $flight_id = $_POST['flight_id'];
+        $seats = (int)$_POST['seats'];
+        $user_id = $_SESSION['user']['id'];
+
+        // Verificar disponibilidad
+        $flight = $flightModel->getById($flight_id);
+
+        if (!$flight || $flight['seats_available'] < $seats) {
+            die("No hay suficientes asientos disponibles.");
+        }
+
+        // Crear la reserva
+        $bookingModel->create($user_id, $flight_id, $seats);
+
+        // Obtener el ID de la última reserva creada
+        $booking_id = $db->lastInsertId();
+
+        // Generar el ticket
+        $ticket_code = $ticketModel->issue($booking_id);
+
+        // Actualizar asientos disponibles
+        $new_seats = $flight['seats_available'] - $seats;
+        $stmt = $db->prepare("UPDATE flights SET seats_available = ? WHERE id = ?");
+        $stmt->execute([$new_seats, $flight_id]);
+
+        // Mostrar confirmación
+        $ticket = $ticket_code;
+        include __DIR__ . "/../views/booking_success.php";
+    }
+
+    // Ver mis reservas
+    public function myBookings()
+    {
+        $this->startSession();
+
+        if (!isset($_SESSION['user'])) {
+            header("Location: index.php?controller=auth&action=login");
+            exit;
+        }
+
+        $db = (new Database())->connect();
+        $user_id = $_SESSION['user']['id'];
+
+        // Obtener reservas del usuario con información del vuelo
+        $sql = "SELECT b.*, f.airline, f.origin, f.destination, f.departure, f.price, t.code as ticket_code
+                FROM bookings b
+                INNER JOIN flights f ON b.flight_id = f.id
+                LEFT JOIN tickets t ON t.booking_id = b.id
+                WHERE b.user_id = ?
+                ORDER BY b.created_at DESC";
+
+        $stmt = $db->prepare($sql);
+        $stmt->execute([$user_id]);
+        $bookings = $stmt->fetchAll();
+
+        include __DIR__ . "/../views/my_bookings.php";
     }
 }

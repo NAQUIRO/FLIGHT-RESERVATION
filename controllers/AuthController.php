@@ -4,6 +4,13 @@ require_once __DIR__ . "/../config/database.php";
 
 class AuthController
 {
+    private function startSession()
+    {
+        if (session_status() === PHP_SESSION_NONE) {
+            session_start();
+        }
+    }
+
     public function login()
     {
         include __DIR__ . "/../views/login.php";
@@ -17,11 +24,12 @@ class AuthController
         $user = $userModel->login($_POST['email'], $_POST['password']);
 
         if ($user) {
-            session_start();
+            $this->startSession();
             $_SESSION['user'] = $user;
             header("Location: index.php");
+            exit;
         } else {
-            echo "Credenciales inválidas.";
+            echo "<script>alert('Credenciales inválidas.'); window.location.href='index.php?controller=auth&action=login';</script>";
         }
     }
 
@@ -35,14 +43,19 @@ class AuthController
         $db = (new Database())->connect();
         $userModel = new User($db);
 
-        $userModel->register($_POST['email'], $_POST['password']);
-        header("Location: index.php?controller=auth&action=login");
+        if ($userModel->register($_POST['email'], $_POST['password'])) {
+            header("Location: index.php?controller=auth&action=login");
+            exit;
+        } else {
+            echo "<script>alert('Error al registrar usuario.'); window.history.back();</script>";
+        }
     }
 
     public function logout()
     {
-        session_start();
+        $this->startSession();
         session_destroy();
         header("Location: index.php");
+        exit;
     }
 }

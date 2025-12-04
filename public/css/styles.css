@@ -1,61 +1,407 @@
-body {
-    font-family: Arial, sans-serif;
+:root {
+    --primary: #2563eb;
+    --primary-dark: #1e40af;
+    --secondary: #0ea5e9;
+    --success: #10b981;
+    --danger: #ef4444;
+    --dark: #1e293b;
+    --light: #f8fafc;
+    --border: #e2e8f0;
+    --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+}
+
+* {
     margin: 0;
-    background: #f5f6fa;
+    padding: 0;
+    box-sizing: border-box;
 }
 
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+    color: var(--dark);
+}
+
+/* HEADER MODERNO */
 header {
-    background: #003366;
-    padding: 15px;
-    color: white;
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    padding: 1rem 0;
+    box-shadow: var(--shadow);
+    position: sticky;
+    top: 0;
+    z-index: 1000;
 }
 
-header h1 { margin: 0; }
+.header-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+header h1 {
+    color: var(--primary);
+    font-size: 1.5rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+header h1::before {
+    content: "✈️";
+    font-size: 1.8rem;
+}
+
+nav {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+}
 
 nav a {
-    margin-right: 15px;
-    color: #cfe4ff;
+    color: var(--dark);
     text-decoration: none;
+    font-weight: 500;
+    padding: 0.5rem 1rem;
+    border-radius: 8px;
+    transition: all 0.3s ease;
 }
 
-main {
-    padding: 20px;
-}
-
-form {
-    background: white;
-    padding: 20px;
-    border-radius: 5px;
-    width: 350px;
-}
-
-input, button {
-    width: 100%;
-    padding: 10px;
-    margin-top: 10px;
-}
-
-button {
-    background: #0066cc;
+nav a:hover {
+    background: var(--primary);
     color: white;
-    border: none;
-    cursor: pointer;
+    transform: translateY(-2px);
 }
 
-table {
-    width: 100%;
+.user-info {
+    color: var(--primary);
+    font-weight: 600;
+    padding: 0.5rem 1rem;
+    background: var(--light);
+    border-radius: 8px;
+}
+
+/* MAIN CONTENT */
+main {
+    max-width: 1200px;
+    margin: 2rem auto;
+    padding: 0 20px;
+}
+
+h2 {
+    color: white;
+    font-size: 2rem;
+    margin-bottom: 2rem;
+    text-align: center;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+/* CARDS MODERNOS */
+.card {
     background: white;
-    border-collapse: collapse;
+    border-radius: 16px;
+    padding: 2rem;
+    box-shadow: var(--shadow-lg);
+    margin-bottom: 2rem;
+    transition: transform 0.3s ease;
 }
 
-table th, table td {
-    padding: 10px;
-    border: 1px solid #ccc;
+.card:hover {
+    transform: translateY(-5px);
 }
 
 .flight-card, .ticket-box {
     background: white;
-    padding: 20px;
-    border-radius: 5px;
-    margin-bottom: 20px;
+    border-radius: 16px;
+    padding: 2rem;
+    box-shadow: var(--shadow-lg);
+    margin-bottom: 2rem;
+    border-left: 5px solid var(--primary);
+}
+
+.flight-card h3 {
+    color: var(--primary);
+    margin-bottom: 1rem;
+    font-size: 1.5rem;
+}
+
+.flight-card p, .ticket-box p {
+    margin: 0.75rem 0;
+    font-size: 1rem;
+    color: var(--dark);
+}
+
+.flight-card strong, .ticket-box strong {
+    color: var(--primary);
+    font-weight: 600;
+}
+
+/* FORMS MEJORADOS */
+form {
+    background: white;
+    padding: 2.5rem;
+    border-radius: 16px;
+    box-shadow: var(--shadow-lg);
+    max-width: 450px;
+    margin: 0 auto;
+}
+
+label {
+    display: block;
+    margin-bottom: 0.5rem;
+    color: var(--dark);
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+
+input, select {
+    width: 100%;
+    padding: 0.875rem;
+    margin-bottom: 1.25rem;
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    font-size: 1rem;
+    transition: all 0.3s ease;
+    background: var(--light);
+}
+
+input:focus, select:focus {
+    outline: none;
+    border-color: var(--primary);
+    background: white;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+button {
+    width: 100%;
+    padding: 1rem;
+    background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: var(--shadow);
+}
+
+button:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lg);
+}
+
+button:active {
+    transform: translateY(0);
+}
+
+/* TABLA MODERNA */
+.table-container {
+    background: white;
+    border-radius: 16px;
+    padding: 1.5rem;
+    box-shadow: var(--shadow-lg);
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    background: white;
+}
+
+table th {
+    background: var(--primary);
+    color: white;
+    padding: 1rem;
+    text-align: left;
+    font-weight: 600;
+    text-transform: uppercase;
+    font-size: 0.85rem;
+    letter-spacing: 0.5px;
+}
+
+table th:first-child {
+    border-radius: 10px 0 0 0;
+}
+
+table th:last-child {
+    border-radius: 0 10px 0 0;
+}
+
+table td {
+    padding: 1rem;
+    border-bottom: 1px solid var(--border);
+}
+
+table tr:last-child td {
+    border-bottom: none;
+}
+
+table tr:hover {
+    background: var(--light);
+}
+
+/* ENLACES Y ACCIONES */
+a {
+    color: var(--primary);
+    text-decoration: none;
+    font-weight: 600;
+    transition: color 0.3s ease;
+}
+
+a:hover {
+    color: var(--primary-dark);
+    text-decoration: underline;
+}
+
+.action-links {
+    display: flex;
+    gap: 1rem;
+}
+
+.btn-link {
+    padding: 0.5rem 1rem;
+    background: var(--primary);
+    color: white !important;
+    border-radius: 8px;
+    text-decoration: none !important;
+    transition: all 0.3s ease;
+    font-size: 0.9rem;
+}
+
+.btn-link:hover {
+    background: var(--primary-dark);
+    transform: translateY(-2px);
+}
+
+.btn-success {
+    background: var(--success);
+}
+
+.btn-success:hover {
+    background: #059669;
+}
+
+/* BADGES */
+.badge {
+    display: inline-block;
+    padding: 0.25rem 0.75rem;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.badge-available {
+    background: #d1fae5;
+    color: #065f46;
+}
+
+.badge-price {
+    background: #dbeafe;
+    color: #1e40af;
+    font-size: 1.1rem;
+}
+
+/* FOOTER */
+footer {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    padding: 1.5rem 0;
+    text-align: center;
+    margin-top: 3rem;
+    box-shadow: 0 -4px 6px -1px rgba(0, 0, 0, 0.1);
+}
+
+footer p {
+    color: var(--dark);
+    font-weight: 500;
+}
+
+/* MENSAJES */
+.success-message {
+    background: #d1fae5;
+    color: #065f46;
+    padding: 1.5rem;
+    border-radius: 12px;
+    margin-bottom: 2rem;
+    border-left: 5px solid var(--success);
+    box-shadow: var(--shadow);
+}
+
+.error-message {
+    background: #fee2e2;
+    color: #991b1b;
+    padding: 1.5rem;
+    border-radius: 12px;
+    margin-bottom: 2rem;
+    border-left: 5px solid var(--danger);
+    box-shadow: var(--shadow);
+}
+
+/* RESPONSIVE */
+@media (max-width: 768px) {
+    .header-container {
+        flex-direction: column;
+        gap: 1rem;
+    }
+    
+    nav {
+        width: 100%;
+        justify-content: center;
+    }
+    
+    h2 {
+        font-size: 1.5rem;
+    }
+    
+    .table-container {
+        overflow-x: scroll;
+    }
+    
+    table {
+        font-size: 0.85rem;
+    }
+    
+    .action-links {
+        flex-direction: column;
+    }
+}
+
+/* ANIMACIONES */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.card, .flight-card, .ticket-box, form {
+    animation: fadeIn 0.5s ease;
+}
+
+/* ICONOS EN BOTONES */
+button::before {
+    content: "→ ";
+    margin-right: 0.5rem;
+}
+
+/* MEJORAS VISUALES */
+.highlight {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    font-weight: 700;
 }
